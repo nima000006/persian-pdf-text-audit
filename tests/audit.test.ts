@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {auditText, showCodePoint, joinParts, joinPages, limitPdf, MAX_CODEPOINTS, MAX_PDF_BYTES} from '../src/audit.ts';
+test('exact Persian with ZWNJ',()=>assert.equal(auditText('می‌روم','می‌روم').exact,true));
+test('same code points reordered',()=>{const r=auditText('سلام','مالس');assert.equal(r.exact,false);assert.equal(r.sameMultiset,true);assert.equal(r.firstMismatch,0)});
+test('ZWNJ deletion is not normalized',()=>{const a=auditText('می‌روم','میروم');assert.equal(a.firstMismatch,2);assert.equal(a.sameMultiset,false);assert.match(showCodePoint(a.differences[0].expected),/ZWNJ · U\+200C/)});
+test('combining normalization differences are preserved',()=>assert.equal(auditText('é','e\u0301').exact,false));
+test('non-BMP codepoints count once',()=>assert.equal(auditText('😀ب','😀پ').firstMismatch,1));
+test('textless extraction not equivalent to expected text',()=>assert.equal(auditText('سلام','').actualLength,0));
+test('missing codepoint is described distinctly',()=>assert.equal(showCodePoint(null),'— (missing)'));
+test('joins only explicit boundaries',()=>{assert.equal(joinParts([{str:'س'},{str:'لام',hasEOL:true},{str:'ایران',hasEOL:true}]),'سلام\nایران');assert.equal(joinPages(['a','b']),'a\n\nb')});
+test('caps diff preview and preserves mismatch count',()=>{const a=auditText('aaaa','bbbb',2);assert.equal(a.differenceCount,4);assert.equal(a.differences.length,2)});
+test('rejects oversize text and PDF',()=>{assert.throws(()=>auditText('x'.repeat(MAX_CODEPOINTS+1),'x'));assert.throws(()=>limitPdf(MAX_PDF_BYTES+1));assert.throws(()=>limitPdf(0));limitPdf(MAX_PDF_BYTES)});
