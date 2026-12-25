@@ -1,0 +1,26 @@
+{
+  "name": "persian-pdf-text-audit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && node scripts/finalize-demo.mjs",
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
+    "test:browser": "node tests/browser.mjs",
+    "fixtures:generate": "node scripts/generate-fixtures.mjs && python scripts/generate-control.py"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "^1.61.0",
+    "typescript": "^7.1.0",
+    "vite": "^8.0.0",
+    "vite-plugin-singlefile": "latest"
+  }
+}
